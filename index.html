@@ -58,6 +58,13 @@ a.tag{border:1px solid var(--line);background:none}
 .stop span{flex:1}.stop b{display:block}.stop em{font-style:normal;font-size:14px;color:var(--sub)}
 .stop strong{font-size:13px;color:var(--sea);white-space:nowrap}
 :root[data-theme=dark] .stop strong{color:#7cc6e4}
+button.stop{width:100%;text-align:start;font:inherit;color:inherit}
+.stop.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.mwrap{display:grid;gap:12px;align-items:start}
+.mbox{position:sticky;top:61px;z-index:2;background:var(--bg);padding-bottom:4px}
+.mbox iframe{display:block;width:100%;height:260px;border:0;border-radius:16px;background:var(--line)}
+.mbox a{display:block;text-align:center;font-size:14px;padding:8px;color:var(--sub)}
+@media(min-width:760px){.mwrap{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.mbox{order:2;top:72px}.mbox iframe{height:min(62vh,560px)}}
 .seg{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
 .seg button{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:0 16px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
@@ -220,19 +227,39 @@ document.getElementById('plan').innerHTML = '<p class="note">시간은 배 시�
 // 지도 (동선)
 let day = 0;
 const mapEl = document.getElementById('map');
+// 페이지 안에 지도를 넣을 수 있는 곳(GitHub Pages 등)에서만 지도를 띄워요. claude.ai 안에서는 링크로 열어요
+let EMB = false;
+try { EMB = window.top === window } catch (e) {}
+const embed = q => 'https://maps.google.com/maps?q=' + encodeURIComponent(q) + '&hl=ko&z=16&output=embed';
+const stop = (q, i, n, sub, right) => EMB
+  ? `<button type="button" class="stop" data-q="${esc(q)}"><i>${i}</i><span><b>${esc(n)}</b><em>${esc(sub)}</em></span><strong>${right}</strong></button>`
+  : `<a class="stop" href="${g(q)}"><i>${i}</i><span><b>${esc(n)}</b><em>${esc(sub)}</em></span><strong>${right}${right ? '<br>' : ''}구글맵 ↗</strong></a>`;
+const mbox = () => EMB ? `<div class="mbox"><iframe id="gm" title="구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><a id="gmLink" href="#">구글맵 앱에서 열기 ↗</a></div>` : '';
+const pick = q => {
+  if (!EMB) return;
+  document.getElementById('gm').src = embed(q);
+  document.getElementById('gmLink').href = g(q);
+  mapEl.querySelectorAll('.stop').forEach(s => s.classList.toggle('on', s.dataset.q === q));
+};
+const seg = sel => `<div class="seg">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="${sel === i}">${d.t}${dayDate(i) ? ' ' + dayDate(i) : ''}</button>`).join('')}<button data-day="s" aria-pressed="${sel === 's'}">쇼핑 장소</button></div>`;
 const drawMap = () => {
   const evs = DAYS[day].ev;
   const pts = evs.map(e => e.q);
   const route = 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=' + encodeURIComponent(pts[0]) + '&destination=' + encodeURIComponent(pts.at(-1)) + '&waypoints=' + encodeURIComponent([...new Set(pts.slice(1, -1))].slice(0, 8).join('|'));
-  mapEl.innerHTML = `<div class="seg">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="${i === day}">${d.t}${dayDate(i) ? ' ' + dayDate(i) : ''}</button>`).join('')}<button data-day="s" aria-pressed="false">쇼핑 장소</button></div>
-   <div class="legs">${evs.map((e, i) => { const l = LEGS[day][i]; return `<a class="stop" href="${g(e.q)}"><i>${e.i}</i><span><b>${esc(e.n)}</b><em>${esc(e.d.split(' · ')[0].split('. ')[0])}</em></span><strong>${e.h}<br>구글맵 ↗</strong></a>${l && i < evs.length - 1 ? `<div class="leg">${l[0]} ${esc(l[1])}</div>` : ''}` }).join('')}</div>
-   <a class="big" href="${route}">${DAYS[day].t} 전체 동선 구글맵에서 열기 ↗</a>`;
+  mapEl.innerHTML = seg(day) + `<div class="mwrap">${mbox()}<div>
+   <div class="legs">${evs.map((e, i) => { const l = LEGS[day][i]; return stop(e.q, e.i, e.n, e.d.split(' · ')[0].split('. ')[0], e.h) + (l && i < evs.length - 1 ? `<div class="leg">${l[0]} ${esc(l[1])}</div>` : '') }).join('')}</div>
+   <a class="big" href="${route}">${DAYS[day].t} 전체 동선 구글맵에서 열기 ↗</a></div></div>`;
+  pick(evs[0].q);
 };
 const drawShopMap = () => {
-  mapEl.innerHTML = `<div class="seg">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="false">${d.t}</button>`).join('')}<button data-day="s" aria-pressed="true">쇼핑 장소</button></div>
-   <div class="legs">${STORES.map(s => `<a class="stop" href="${g(s.q)}"><i>${s.i}</i><span><b>${esc(s.n)}</b><em>${esc(s.meta)}</em></span><strong>구글맵 ↗</strong></a>`).join('')}</div>`;
+  mapEl.innerHTML = seg('s') + `<div class="mwrap">${mbox()}<div class="legs">${STORES.map(s => stop(s.q, s.i, s.n, s.meta, '')).join('')}</div></div>`;
+  pick(STORES[0].q);
 };
-mapEl.addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; if (b.dataset.day === 's') drawShopMap(); else { day = +b.dataset.day; drawMap() } });
+mapEl.addEventListener('click', e => {
+  const s = e.target.closest('.stop[data-q]');
+  if (s) { pick(s.dataset.q); if (innerWidth < 760) mapEl.querySelector('.mbox').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return }
+  const b = e.target.closest('[data-day]'); if (!b) return; if (b.dataset.day === 's') drawShopMap(); else { day = +b.dataset.day; drawMap() }
+});
 drawMap();
 
 // 쇼핑
