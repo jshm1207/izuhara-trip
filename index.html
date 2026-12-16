@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이즈하라 1박2일</title>
+<meta name="claude:search" content="대마도 이즈하라 뚜벅이 1박2일 여행 페이지예요. 일정 타임라인, 일차별 동선, 매장별 쇼핑 체크리스트, 메모 탭으로 나뉘어 있어요. 쇼핑 체크는 폰에 저장되고, 일본어 이름을 누르면 점원에게 보여줄 큰 화면이 떠요. 여행 일정표, 여행 플래너와 비슷해요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f7f8,#0b1418);--card:light-dark(#fff,#13212a);--ink:light-dark(#14232b,#e6eef1);--sub:light-dark(#5b6d76,#9fb2bb);
+--line:light-dark(#dde6ea,#24363f);--sea:#0d5c7d;--sea2:light-dark(#e3f1f6,#123446);--acc:#e8543a;--ok:light-dark(#1d7a45,#6fd39a);--okbg:light-dark(#e3f4ea,#163a27);
+--no:light-dark(#b3261e,#ff9a90);--nobg:light-dark(#fbe7e5,#3d1a18);--jp:light-dark(#fff3c4,#3b3413);--jpink:light-dark(#5c4a00,#ffe78a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--sea);color:#fff;position:relative;overflow:hidden}
+header .in{max-width:880px;margin:auto;padding:22px 16px 26px;position:relative;z-index:1}
+header small{opacity:.85;font-size:14px}
+header h1{font-size:clamp(30px,6vw,44px);line-height:1.08;margin:4px 0 6px;letter-spacing:-.02em}
+header p{margin:0 0 14px;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:rgba(255,255,255,.16);border-radius:99px;padding:5px 11px;font-size:13px}
+.chip.hot{background:#fff;color:var(--sea);font-weight:700}
+header svg{position:absolute;right:0;top:0;width:min(360px,50%);height:auto;opacity:.9;transform:translateY(-8%)}
+.chip{position:relative;z-index:1}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:880px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 12px}
+nav button{border:0;background:none;border-radius:12px;min-height:44px;font-weight:600;color:var(--sub)}
+nav button[aria-selected=true]{background:var(--sea);color:#fff}
+main{max-width:880px;margin:auto;padding:16px 12px}
+section[hidden]{display:none}
+h2{font-size:22px;margin:22px 4px 10px;display:flex;gap:8px;align-items:baseline}
+h2 small{font-size:14px;color:var(--sub);font-weight:500}
+.note{font-size:14px;color:var(--sub);margin:4px 4px 12px}
+.tl{position:relative;padding-left:18px}
+.tl::before{content:"";position:absolute;left:81px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.ev{display:grid;grid-template-columns:52px minmax(0,1fr);gap:24px;margin-bottom:12px;position:relative;scroll-margin-top:80px}
+.ev time{font-weight:800;color:var(--sea);padding-top:12px;font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .ev time{color:#7cc6e4}
+.ev::after{content:"";position:absolute;left:55px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--sea)}
+.ev.now .box{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.ev.now::after{background:var(--acc);border-color:var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.box b{font-size:17px}
+.box p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;border-radius:8px;padding:3px 8px;background:var(--sea2);text-decoration:none}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.no{background:var(--nobg);color:var(--no)}
+a.tag{border:1px solid var(--line);background:none}
+.legs{display:grid;gap:8px}
+.leg{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--sub);padding-left:10px}
+.stop{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-decoration:none}
+.stop i{font-style:normal;font-size:22px;width:40px;height:40px;display:grid;place-items:center;background:var(--sea2);border-radius:50%;flex:none}
+.stop span{flex:1}.stop b{display:block}.stop em{font-style:normal;font-size:14px;color:var(--sub)}
+.stop strong{font-size:13px;color:var(--sea);white-space:nowrap}
+:root[data-theme=dark] .stop strong{color:#7cc6e4}
+.seg{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:40px;padding:0 16px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.big{display:block;text-align:center;background:var(--acc);color:#fff;border-radius:14px;padding:12px;font-weight:700;text-decoration:none;margin:12px 0}
+.prog{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.prog strong{font-size:28px;font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.bar div{height:100%;background:var(--acc);width:0;transition:width .3s}
+.prog button{border:1px solid var(--line);background:none;border-radius:10px;min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
+.store{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0}
+.store h3{margin:0;font-size:19px;display:flex;justify-content:space-between;gap:8px}
+.store h3 span{font-size:14px;color:var(--sub);font-weight:600}
+.store .meta{font-size:14px;color:var(--sub);margin:4px 0}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;border-top:1px dashed var(--line);padding:12px 0 4px;margin-top:10px}
+.item input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--acc)}
+.item.done .nm{text-decoration:line-through;opacity:.55}
+.nm{font-weight:700}
+.jp{display:inline-block;background:var(--jp);color:var(--jpink);border:0;border-radius:8px;padding:2px 8px;font-size:14px;margin:4px 0;text-align:start}
+.row{font-size:14.5px;margin-top:4px}
+.row em{font-style:normal;font-size:12.5px;font-weight:700;background:var(--sea2);border-radius:6px;padding:1px 6px;margin-right:6px}
+.price{font-size:14px;color:var(--sub);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin-bottom:12px}
+.card ul{list-style:none;margin:0;padding:0}.card li{padding:9px 0;border-bottom:1px solid var(--line)}.card li:last-child{border:0}
+.ferry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ferry:last-child{border:0}.ferry b{font-variant-numeric:tabular-nums}
+.say{width:100%;display:grid;gap:2px;text-align:start;background:var(--jp);color:var(--jpink);border:0;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.say b{font-size:19px}.say span{font-size:14px;opacity:.85}
+footer{text-align:center;font-size:13px;color:var(--sub);padding:20px 12px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.dock .in{max-width:880px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.dock button{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.dock button:first-child{background:var(--acc);border-color:var(--acc);color:#fff}
+#show{position:fixed;inset:0;z-index:20;background:#fffbe8;color:#1b1600;display:none;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:18px}
+#show.on{display:flex}
+#show .q{font-size:clamp(26px,7vw,44px);font-weight:800}
+#show .p{font-size:clamp(30px,9vw,64px);font-weight:900;line-height:1.2;word-break:keep-all}
+#show .k{font-size:18px;color:#6a5d1c}
+#show button{min-height:50px;padding:0 28px;border-radius:14px;border:0;background:#1b1600;color:#fff;font-weight:700}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#14232b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:520px){.tl{padding-left:0}.tl::before{left:55px}.ev{grid-template-columns:44px minmax(0,1fr)}.ev::after{left:47px}.ev time{font-size:14px}nav button{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <small>대마도 뚜벅이 · 렌트 없이 맛집과 쇼핑 · 비흡연 2인</small>
+  <h1>이즈하라 1박2일 🚢</h1>
+  <p id="dates">12/23 (수) – 12/24 (목) · 부산항 ↔ 이즈하라항</p>
+  <div class="chips">
+    <span class="chip hot">현금 1만 엔 챙기기 💴</span>
+    <span class="chip">🚢 가는 배 쓰시마링크 08:40 · 오는 배 씨플라워 15:00</span>
+    <span class="chip">🛍 미쓰시마 → 티아라몰 → 마츠키요</span>
+    <span class="chip">🏨 숙소: 대아호텔</span>
+  </div>
+</div>
+<svg viewBox="0 0 420 120" aria-hidden="true"><path d="M0 120V78q40-30 80-14t70-8 60 4 70-22 70 10 70-4v76z" fill="#0a4a66"/><path d="M180 70l60-46 44 34 30-18 46 40z" fill="#0b3f57"/><path d="M0 120V96q30-10 60 0t60 0 60 0 60 0 60 0 60 0 60 0v24z" fill="#09384d"/><g fill="#fff"><path d="M70 82h70l-10 12H80z"/><rect x="92" y="70" width="30" height="12" rx="2"/><rect x="104" y="60" width="6" height="10"/></g><circle cx="360" cy="30" r="14" fill="#ffd27a" opacity=".9"/></svg>
+</header>
+
+<nav><div class="in" role="tablist">
+  <button role="tab" data-t="plan">🗓 일정</button>
+  <button role="tab" data-t="map">🗺 지도</button>
+  <button role="tab" data-t="shop">🛍 쇼핑 <span id="navc"></span></button>
+  <button role="tab" data-t="info">📌 메모</button>
+</div></nav>
+
+<main>
+  <section id="plan"></section>
+  <section id="map" hidden></section>
+  <section id="shop" hidden></section>
+  <section id="info" hidden></section>
+</main>
+<footer>이즈하라 1박2일 · 2026년 블로그·예약사이트 기준으로 정리 · 배 시간, 영업시간, 가격은 바뀔 수 있어요</footer>
+
+<div class="dock"><div class="in"><button id="nowBtn">지금 일정 ⏱</button><button id="shopBtn">쇼핑 체크</button></div></div>
+<div id="show" role="dialog" aria-modal="true" aria-label="점원에게 보여주기"><div class="q">これ、ありますか？</div><div class="p" id="showP"></div><div class="k" id="showK"></div><button id="showX">닫기</button></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+// ── 여행 날짜: 정해지면 'YYYY-MM-DD'로 바꿔요 (예: '2026-12-23'). 비워두면 '날짜 미정'
+const START = '2026-12-23';
+const g = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const DAYS = [
+ {t:'1일차', s:'도착 → 미쓰시마 쇼핑 → 이자카야', ev:[
+  {h:'07:10', i:'🛂', n:'부산항 수속', d:'부산항 국제여객터미널 3층 팬스타 창구 · 07:10~07:40 개별수속 · 여권', q:'부산항 국제여객터미널', tag:[['no','07:40까지 수속']]},
+  {h:'08:40', i:'🚢', n:'부산항 출발', d:'쓰시마링크호 · 부산 08:40 → 이즈하라 11:20', q:'부산항 국제여객터미널', tag:[['ok','예약 완료']]},
+  {h:'11:20', i:'⚓', n:'이즈하라항 도착, 입국', d:'입국 후 걸어서 대아호텔로', q:'厳原港国際ターミナル'},
+  {h:'11:40', i:'🏨', n:'대아호텔에 짐 맡기기', d:'체크인 전이면 프런트에 짐만 맡겨요', q:'大亜ホテル 厳原'},
+  {h:'12:00', i:'🍜', n:'점심 · 요코하마 이에케이라멘 한노스케', d:'11시 오픈이라 도착 후엔 줄이 있을 수 있어요. 시오(소금) 추천 후기, 교자 + 생맥주. 대안(전석 금연): 쓰시마버거 키요 11:30~15:00', q:'1066 Izuharamachi Otebashi, Tsushima', tag:[['no','현금만'],['','목요일 휴무']]},
+  {h:'13:15', i:'🚌', n:'시내버스로 미쓰시마', d:'슈퍼 사이키 미쓰시마점까지 약 24분, 630엔 (후기). 배차가 적어서 돌아오는 버스 시간부터 확인', q:'スーパーサイキ 美津島店', tag:[['no','돌아오는 버스 먼저 확인']]},
+  {h:'13:45', i:'🛍', n:'미쓰시마 쇼핑', d:'다이소 → 드럭스토어 모리 → 무인양품 → 슈퍼 사이키 (초밥)', q:'ドラッグストアモリ 美津島', tag:[['ok','모리 5,500엔 이상 면세']], shop:1},
+  {h:'16:30', i:'🚌', n:'버스로 이즈하라 복귀, 대아호텔 체크인', d:'짐 정리하고 잠깐 쉬기', q:'大亜ホテル 厳原'},
+  {h:'18:00', i:'🐟', n:'저녁 · 핫쵸 八丁', d:'해산물·튀김 전문, 향토요리 · 17:00~21:00 · 예산 3,000~3,999엔 · 카드(JCB·AMEX·Diners), PayPay 가능', q:'1094-6 Izuharamachi Otebashi, Tsushima', tag:[['ok','전석 금연'],['','예약 추천']]},
+  {h:'19:30', i:'🍷', n:'2차(선택) · salute.はるそら', d:'다이닝바 · 18:00~23:00 (LO 22:30) · 예산 4,000~4,999엔 · 카드, PayPay 가능', q:'1052 Izuharamachi Otebashi, Tsushima', tag:[['ok','전석 금연'],['','월요일 휴무']]},
+  {h:'21:00', i:'🍺', n:'티아라몰 · 패밀리마트', d:'맥주·간식 사서 대아호텔로', q:'ファミリーマート 厳原'}
+ ]},
+ {t:'2일차', s:'반쇼인 → 카페 → 점심 → 마지막 쇼핑 → 출항', ev:[
+  {h:'08:00', i:'🍙', n:'아침 · 패밀리마트', d:'도시락·빵. 오후엔 주먹밥·샌드위치가 자주 품절돼요', q:'ファミリーマート 厳原'},
+  {h:'09:00', i:'⛩', n:'반쇼인', d:'이즈하라항에서 걸어서 약 15분 · 어른 300엔 · 132개 돌계단과 석등길. 산문은 대마도에 남은 가장 오래된 목조 건축물 · 30~40분', q:'万松院 対馬', tag:[['','편한 신발']]},
+  {h:'10:00', i:'☕', n:'보후밀 커피 쓰시마', d:'1868년 옛 여관 아리아케소를 고친 호텔 1층 카페 · 09:00~18:00 · 여유 있게', q:'1361 Izuharamachi Kokubu, Tsushima'},
+  {h:'11:15', i:'🍱', n:'점심 · 멘야 코치보', d:'오야코동 세트 1,500엔, 돈카츠 추천 (세트 우동은 짜다는 평) · 11:00~14:00 · 현금, PayPay. 대안(전석 금연): 핫쵸 점심 11:00~13:30, 쓰시마버거 키요 11:30~15:00', q:'1040 Izuharamachi Otebashi, Tsushima', tag:[['','부정기 휴무']]},
+  {h:'12:30', i:'🛒', n:'마지막 쇼핑 · 티아라몰 → 마츠모토키요시', d:'13:30 수속이라 1시간 안에 끝내요. 푸딩, 낫토 같은 냉장 식품은 지금 사요. 마츠키요는 항구까지 걸어서 11분', q:'マツモトキヨシ 厳原1号店', tag:[['ok','둘 다 면세']], shop:1},
+  {h:'13:30', i:'🛂', n:'이즈하라항 수속', d:'이즈하라항 여객터미널 대아고속 창구 · 13:30~14:00 개별수속 · 여권 + 부두세·출국세 3,500엔 현금', q:'厳原港国際ターミナル', tag:[['no','14:00까지 수속'],['no','3,500엔 현금']]},
+  {h:'15:00', i:'🚢', n:'이즈하라 출발', d:'씨플라워호 · 이즈하라 15:00 → 부산 17:30', q:'厳原港国際ターミナル', tag:[['ok','예약 완료']]}
+ ]}
+];
+
+const LEGS = [
+ [['🚶','승선'],['🚢','배로 약 2시간 40분'],['🚶','걸어서 대아호텔까지'],['🚶','걸어서 몇 분'],['🚶','걸어서 버스 정류장까지'],['🚌','시내버스 약 24분 · 630엔'],['🚌','시내버스로 이즈하라'],['🚶','걸어서 핫쵸까지'],['🚶','걸어서 몇 분'],['🚶','걸어서 몇 분']],
+ [['🚶','반쇼인까지 걸어서'],['🚶','걸어서 시내로'],['🚶','걸어서 몇 분'],['🚶','걸어서 몇 분'],['🚶','항구까지 약 11분'],['🚶','출국 심사 후 승선']]
+];
+
+const D = '이즈하라·미쓰시마 매장은 1일차 오후, 티아라몰·마츠키요는 2일차 낮에 들러요';
+const STORES = [
+ {i:'🧺', n:'다이소 미쓰시마', tax:'', meta:'미쓰시마 쇼핑 구역 · 무인양품과 모여 있어요', q:'ダイソー 美津島', it:[
+  {n:'트래블용 인솔', jp:'トラベル用インソール', use:'신발에 까는 깔창. 오래 걸어도 발바닥이 덜 아파요', why:'뚜벅이 여행이라 하루 종일 걸어요. 100엔대라 부담 없어요', p:'100엔대'},
+  {n:'의류 압축팩', jp:'衣類圧縮袋', use:'옷을 눌러 부피를 줄이는 지퍼백', why:'쇼핑하고 나면 캐리어가 모자라요', p:'100엔대'}]},
+ {i:'💊', n:'드럭스토어 모리', tax:'ok:✅ 5,500엔 이상 면세', meta:'미쓰시마 · 품목이 많고 저렴한 편', q:'ドラッグストアモリ 美津島', it:[
+  {s:1, n:'사롱파스', jp:'サロンパス', use:'어깨, 허리, 근육통에 붙이는 작은 사각 파스', why:'일본 대표 파스예요. 작아서 옷 안에 붙여도 티가 안 나요', p:'파스 코너'},
+  {n:'휴족시간', jp:'休足時間', use:'종아리·발바닥에 붙이는 시원한 쿨링 시트', why:'많이 걸은 날 자기 전에 붙이면 다리가 가벼워져요', p:'발 관리 코너'},
+  {n:'이브 A정', jp:'イブA錠', use:'두통, 생리통에 먹는 진통제', why:'일본 여행 상비약으로 많이 사 와요', p:'의약품 코너 (약사 있는 시간 확인)'},
+  {n:'메구리즘 스팀 아이마스크', jp:'めぐりズム 蒸気でホットアイマスク', use:'뜯으면 따뜻해지는 일회용 눈 찜질 마스크', why:'배 안이나 숙소에서 눈 피로 풀기 좋아요. 향 종류가 여러 개예요', p:'여러 장 들이'},
+  {n:'센카 퍼펙트휩', jp:'パーフェクトホイップ', use:'쫀쫀한 거품이 나는 클렌징폼', why:'한국보다 싸서 쟁여 오는 단골템이에요', p:'세안 코너'}]},
+ {i:'🤍', n:'무인양품 미쓰시마', tax:'', meta:'미쓰시마 쇼핑 구역', q:'無印良品 美津島', it:[
+  {n:'마일드 오일 클렌징', jp:'マイルドオイルクレンジング', use:'메이크업 지우는 클렌징 오일', why:'자극이 적고 가격이 착해서 무인양품 스테디셀러예요', p:'스킨케어 코너'},
+  {n:'민감피부용 화장수', jp:'化粧水・敏感肌用', use:'산뜻한 대용량 토너', why:'몸에도 듬뿍 쓸 수 있는 가성비 토너예요', p:'스킨케어 코너'}]},
+ {i:'🍣', n:'슈퍼 사이키 미쓰시마점', tax:'', meta:'버스 정류장 근처 · 쇼핑 마지막에 들르기', q:'スーパーサイキ 美津島店', it:[
+  {s:1, n:'초밥 팩', jp:'お寿司', use:'마트 초밥 도시락', why:'초밥이 맛있어서 일부러 들른다는 후기가 있어요. 숙소 야식으로', p:'신선식품 코너 · 저녁엔 할인 스티커'},
+  {n:'호로요이', jp:'ほろよい', use:'도수 낮은 과일 츄하이', why:'일본 한정 맛이 계속 나와요', p:'주류 코너'}]},
+ {i:'🛍', n:'티아라몰', tax:'ok:✅ 면세 가능', meta:'숙소 근처 · 마트, 잡화, 드럭스토어, 식당이 모인 이즈하라 최대 쇼핑몰', q:'ティアラ 厳原', it:[
+  {s:1, n:'푸딩', jp:'プリン', use:'냉장 디저트', why:'냉장 식품이라 마지막 날에 사요', p:'냉장 코너'},
+  {n:'낫토', jp:'納豆', use:'일본식 청국장 콩', why:'한국보다 종류가 훨씬 많아요. 마지막 날 구매', p:'냉장 코너'},
+  {n:'카스마키', jp:'かすまき', use:'카스텔라 반죽에 팥소를 말아 만든 과자', why:'대마도 향토 과자라 기념품으로 좋아요', p:'기념품·과자 코너'}]},
+ {i:'💊', n:'마츠모토키요시 이즈하라 1호점', tax:'ok:✅ 면세 가능', meta:'09:00~23:00 · 이즈하라항까지 걸어서 11분', q:'マツモトキヨシ 厳原1号店', note:'모리에서 못 산 것은 여기서 사요', it:[
+  {n:'비오레 UV 아쿠아리치', jp:'ビオレUV アクアリッチ ウォータリーエッセンス', use:'물처럼 가볍게 발리는 선크림', why:'끈적임 없어서 한국에서도 인기예요', p:'선케어 코너'}]},
+ {i:'🟢', n:'패밀리마트', tax:'', meta:'이즈하라 시내 · 아침·야식', q:'ファミリーマート 厳原', it:[
+  {s:1, n:'패미치키', jp:'ファミチキ', use:'계산대 옆에서 파는 순살 치킨', why:'패미마 대표 메뉴예요', p:'계산대에서 「ファミチキください」'},
+  {n:'편의점 오뎅', jp:'おでん（だいこん・たまご）', use:'무, 달걀 등을 국물에 끓인 겨울 간식', why:'12월 바닷바람에 딱이에요. 국물 밴 무가 제일 인기', p:'계산대 옆 · 안 파는 매장도 있어요'}]}
+];
+
+const KEY = 'izuhara-shop-v1';
+let chk = {};
+try { chk = JSON.parse(localStorage.getItem(KEY)) || {} } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(chk)) } catch (e) {} };
+const ids = STORES.flatMap((s, a) => s.it.map((_, b) => a + '-' + b));
+const tags = t => (t || []).map(([c, x]) => `<span class="tag ${c}">${esc(x)}</span>`).join('');
+const dayDate = n => { if (!START) return ''; const [y, m, d] = START.split('-').map(Number); const x = new Date(y, m - 1, d + n); return `${x.getMonth() + 1}/${x.getDate()} (${'일월화수목금토'[x.getDay()]})` };
+
+// 일정
+document.getElementById('plan').innerHTML = '<p class="note">시간은 배 시간에 맞춰 잡은 대략이에요. 장소를 누르면 구글맵이 열려요.</p>' + DAYS.map((d, di) => `
+ <h2>${d.t} <small>${dayDate(di) || d.s}</small></h2>
+ <div class="tl">${d.ev.map((e, ei) => `
+  <div class="ev" id="e${di}-${ei}"><time>${e.h}</time><div class="box">
+   <b>${e.i} ${esc(e.n)}</b><p>${esc(e.d)}</p>
+   <div class="tags">${tags(e.tag)}<a class="tag" href="${g(e.q)}">🗺 지도</a>${e.shop ? '<button class="tag" data-go="shop" style="border:0">쇼핑리스트 보기</button>' : ''}</div>
+  </div></div>`).join('')}</div>`).join('');
+
+// 지도 (동선)
+let day = 0;
+const mapEl = document.getElementById('map');
+const drawMap = () => {
+  const evs = DAYS[day].ev;
+  const pts = evs.map(e => e.q);
+  const route = 'https://www.google.com/maps/dir/?api=1&travelmode=transit&origin=' + encodeURIComponent(pts[0]) + '&destination=' + encodeURIComponent(pts.at(-1)) + '&waypoints=' + encodeURIComponent([...new Set(pts.slice(1, -1))].slice(0, 8).join('|'));
+  mapEl.innerHTML = `<div class="seg">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="${i === day}">${d.t}${dayDate(i) ? ' ' + dayDate(i) : ''}</button>`).join('')}<button data-day="s" aria-pressed="false">쇼핑 장소</button></div>
+   <div class="legs">${evs.map((e, i) => { const l = LEGS[day][i]; return `<a class="stop" href="${g(e.q)}"><i>${e.i}</i><span><b>${esc(e.n)}</b><em>${esc(e.d.split(' · ')[0].split('. ')[0])}</em></span><strong>${e.h}<br>구글맵 ↗</strong></a>${l && i < evs.length - 1 ? `<div class="leg">${l[0]} ${esc(l[1])}</div>` : ''}` }).join('')}</div>
+   <a class="big" href="${route}">${DAYS[day].t} 전체 동선 구글맵에서 열기 ↗</a>`;
+};
+const drawShopMap = () => {
+  mapEl.innerHTML = `<div class="seg">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="false">${d.t}</button>`).join('')}<button data-day="s" aria-pressed="true">쇼핑 장소</button></div>
+   <div class="legs">${STORES.map(s => `<a class="stop" href="${g(s.q)}"><i>${s.i}</i><span><b>${esc(s.n)}</b><em>${esc(s.meta)}</em></span><strong>구글맵 ↗</strong></a>`).join('')}</div>`;
+};
+mapEl.addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; if (b.dataset.day === 's') drawShopMap(); else { day = +b.dataset.day; drawMap() } });
+drawMap();
+
+// 쇼핑
+const shopEl = document.getElementById('shop');
+shopEl.innerHTML = `<div class="prog"><div style="flex:1"><strong id="cnt"></strong><div class="bar"><div id="bar"></div></div></div><button id="reset">체크 초기화</button></div>
+ <p class="note">체크는 이 폰에 저장돼요. 🇯🇵 노란 이름을 누르면 점원한테 보여줄 큰 화면이 떠요. ${D}. 상품은 많이들 사는 것 위주로 골라둔 예시라 마음대로 바꿔도 돼요.</p>` +
+ STORES.map((s, a) => { const [c, t] = s.tax.split(':'); return `<div class="store" id="s${a}">
+  <h3>${s.i} ${esc(s.n)} <span data-sc="${a}"></span></h3>
+  ${t ? `<span class="tag ${c}">${esc(t)}</span>` : ''}
+  <div class="meta">${esc(s.meta)} · <a href="${g(s.q)}">지도</a></div>
+  ${s.note ? `<div class="meta">${esc(s.note)}</div>` : ''}
+  ${s.it.map((x, b) => `<label class="item" data-id="${a}-${b}"><input type="checkbox" data-id="${a}-${b}"><div>
+   <div class="nm">${x.s ? '⭐ ' : ''}${esc(x.n)}</div>
+   <button type="button" class="jp" data-jp="${esc(x.jp)}" data-ko="${esc(x.n)}">🇯🇵 ${esc(x.jp)}</button>
+   <div class="row"><em>용도</em>${esc(x.use)}</div>
+   <div class="row"><em>왜 사요</em>${esc(x.why)}</div>
+   <div class="price">${esc(x.p)}</div></div></label>`).join('')}
+ </div>` }).join('');
+
+const sync = () => {
+  let n = 0;
+  shopEl.querySelectorAll('input[data-id]').forEach(i => { i.checked = !!chk[i.dataset.id]; i.closest('.item').classList.toggle('done', i.checked); if (i.checked) n++ });
+  STORES.forEach((s, a) => { const d = s.it.filter((_, b) => chk[a + '-' + b]).length; shopEl.querySelector(`[data-sc="${a}"]`).textContent = d + '/' + s.it.length });
+  document.getElementById('cnt').textContent = n + ' / ' + ids.length;
+  document.getElementById('bar').style.width = (n / ids.length * 100) + '%';
+  document.getElementById('navc').textContent = n + '/' + ids.length;
+};
+shopEl.addEventListener('change', e => { const id = e.target.dataset.id; if (!id) return; if (e.target.checked) chk[id] = 1; else delete chk[id]; save(); sync() });
+let undo = null;
+shopEl.addEventListener('click', e => {
+  const j = e.target.closest('.jp');
+  if (j) { e.preventDefault(); show(j.dataset.jp, j.dataset.ko); return }
+  if (e.target.id === 'reset') {
+    if (undo) { chk = undo; undo = null; save(); sync(); e.target.textContent = '체크 초기화'; return }
+    undo = { ...chk }; chk = {}; save(); sync(); e.target.textContent = '되돌리기';
+    setTimeout(() => { if (undo) { undo = null; e.target.textContent = '체크 초기화' } }, 6000);
+  }
+});
+sync();
+
+// 메모
+const say = [['これ、ありますか？', '이거 있어요?'], ['免税できますか？', '면세 돼요?'], ['現金で払います。', '현금으로 낼게요.'], ['二人です。', '두 명이에요.'], ['禁煙ですか？', '금연이에요?'], ['このバスは美津島に行きますか？', '이 버스 미쓰시마 가요?'], ['お会計お願いします。', '계산해 주세요.']];
+document.getElementById('info').innerHTML = `
+ <h2>배편 <small>예약 완료</small></h2>
+ <div class="card">
+  <div class="ferry"><span>가는 배 · 쓰시마링크<br><small class="note" style="margin:0">12/23 (수)</small></span><b>부산 08:40 → 이즈하라 11:20</b><span class="note" style="grid-column:1/-1;margin:0">부산항 국제여객터미널 3층 팬스타 창구 · 07:10~07:40 개별수속 · 여권</span></div>
+  <div class="ferry"><span>오는 배 · 씨플라워<br><small class="note" style="margin:0">12/24 (목)</small></span><b>이즈하라 15:00 → 부산 17:30</b><span class="note" style="grid-column:1/-1;margin:0">이즈하라항 여객터미널 대아고속 창구 · 13:30~14:00 개별수속 · 여권 + 3,500엔 현금 (부두세·출국세)</span></div>
+ </div>
+ <h2>잊지 말 것</h2>
+ <div class="card"><ul>
+  <li>💴 <b>현금 1만 엔</b> + 트래블카드 · 귀국할 때 부두세·출국세 3,500엔, 버스, 작은 식당, 간식은 현금</li>
+  <li>🛂 여권 원본 · 면세할 때도 필요해요</li>
+  <li>🧥 12월 바닷바람이 차가워요. 따뜻한 옷, 오래 걸어도 편한 신발 (반쇼인 계단 132개)</li>
+  <li>🚌 미쓰시마 왕복 버스는 시간을 먼저 확인하고 출발 (관광안내소나 숙소에 물어보기)</li>
+  <li>🏨 숙소: <b>대아호텔</b> (大亜ホテル) · <a href="https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E4%BA%9C%E3%83%9B%E3%83%86%E3%83%AB%20%E5%8E%B3%E5%8E%9F">지도 ↗</a> · 예약번호는 예약 앱에서 확인</li>
+ </ul></div>
+ <h2>금연 · 휴무 · 시간 체크</h2>
+ <div class="card"><ul>
+  <li>🚭 이즈하라 이자카야는 실내 흡연 가능한 곳이 많아요. 입구에 <b>禁煙</b>(금연)인지 <b>喫煙可</b>(흡연 가능)인지 확인</li>
+  <li>핫쵸 · 전석 금연 · 11:00~13:30 / 17:00~21:00 · 예약 가능</li>
+  <li>salute.はるそら · 전석 금연 · 18:00~23:00 · <b>월요일 휴무</b></li>
+  <li>한노스케 · 11시 오픈 · <b>목요일 휴무</b> · 현금만</li>
+  <li>쓰시마버거 키요 · 전석 금연 · 11:30~15:00 · 부정기 휴무 (구글맵 확인) · 현금만</li>
+  <li>멘야 코치보 · 11:00~14:00 · 부정기 휴무라 일찍 가기</li>
+  <li>보후밀 커피 · 매일 09:00~18:00</li>
+  <li>마츠모토키요시 이즈하라 1호점 · 09:00~23:00</li>
+  <li>뺀 곳 (실내 흡연 가능): 오타코, 육각당, 슌사이 와라쿠, 아지도코로 센료, 메시야 · 마메다는 흡연 여부 확인 못 함</li>
+ </ul></div>
+ <h2>할인 · 면세</h2>
+ <div class="card"><ul>
+  <li>드럭스토어 모리 · 5,500엔 이상 면세</li>
+  <li>티아라몰 · 마츠모토키요시 · 면세 가능</li>
+  <li>면세는 여권 원본이 꼭 있어야 해요. 방식이 바뀌었을 수 있으니 계산대에서 물어보세요</li>
+ </ul></div>
+ <h2>쓸 만한 일본어 <small>누르면 크게 보여요</small></h2>
+ ${say.map(([j, k]) => `<button class="say" data-jp="${esc(j)}" data-ko="${esc(k)}" data-plain="1"><b>${esc(j)}</b><span>${esc(k)}</span></button>`).join('')}
+ <h2>참고한 곳</h2>
+ <div class="card"><ul>
+  ${[['미쓰시마 버스·쇼핑, 현금 후기', 'https://m.blog.naver.com/fave_zip/224454829255'], ['한노스케', 'https://blog.naver.com/PostView.naver?blogId=dewlog1&logNo=224370466073'], ['마메다, 멘야 코치보', 'https://blog.naver.com/PostView.naver?blogId=trip_atoz&logNo=224381902602'], ['반쇼인, 마츠모토키요시', 'https://m.blog.naver.com/withou122/224476433091'], ['티아라몰, 보후밀', 'https://www.harpersbazaar.co.kr/article/1891980'], ['쓰시마버거 키요 휴무', 'https://smartravel.kr/magazine/tsushima-food'], ['패밀리마트 팁', 'https://m.blog.naver.com/getworld101/224255619726'], ['금연 식당 (타베로그 완전 금연)', 'https://tabelog.com/nagasaki/C42209/C110508/rstLst/?LstSmoking=1'], ['핫쵸', 'https://tabelog.com/nagasaki/A4205/A420503/42001285/'], ['salute.はるそら', 'https://tabelog.com/nagasaki/A4205/A420503/42015238/'], ['한노스케', 'https://tabelog.com/nagasaki/A4205/A420503/42014457/'], ['멘야 코치보', 'https://www.tsushima-net.org/food/menyakochibo']].map(([t, u]) => `<li><a href="${u}">${t} ↗</a></li>`).join('')}
+ </ul></div>`;
+document.getElementById('info').addEventListener('click', e => { const b = e.target.closest('.say'); if (b) show(b.dataset.jp, b.dataset.ko, 1) });
+
+// 크게 보여주기
+const sh = document.getElementById('show');
+const show = (jp, ko, plain) => { sh.querySelector('.q').style.display = plain ? 'none' : ''; document.getElementById('showP').textContent = jp; document.getElementById('showK').textContent = ko; sh.classList.add('on'); document.getElementById('showX').focus() };
+const hide = () => sh.classList.remove('on');
+document.getElementById('showX').addEventListener('click', hide);
+sh.addEventListener('click', e => { if (e.target === sh) hide() });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hide() });
+
+// 탭
+const TABS = ['plan', 'map', 'shop', 'info'];
+const go = t => {
+  if (!TABS.includes(t)) t = 'plan';
+  TABS.forEach(x => { document.getElementById(x).hidden = x !== t; document.querySelector(`[data-t="${x}"]`).setAttribute('aria-selected', x === t) });
+  if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
+};
+document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { go(b.dataset.t); scrollTo(0, 0) } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { go(b.dataset.go); scrollTo(0, 0) } });
+addEventListener('hashchange', () => go(location.hash.slice(1)));
+go(location.hash.slice(1));
+
+// 날짜 · 지금 일정
+const toast = m => { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2600) };
+if (START) document.getElementById('dates').textContent = `${dayDate(0)} – ${dayDate(1)} · 부산항 ↔ 이즈하라항`;
+const findNow = () => {
+  if (!START) return null;
+  const [y, m, d] = START.split('-').map(Number), now = new Date();
+  const di = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 864e5);
+  if (di < 0 || di >= DAYS.length) return null;
+  const mins = now.getHours() * 60 + now.getMinutes();
+  let ei = 0;
+  DAYS[di].ev.forEach((e, i) => { const [h, mm] = e.h.split(':').map(Number); if (h * 60 + mm <= mins) ei = i });
+  return `e${di}-${ei}`;
+};
+const mark = () => { document.querySelectorAll('.ev.now').forEach(x => x.classList.remove('now')); const id = findNow(); if (id) document.getElementById(id).classList.add('now'); return id };
+mark(); setInterval(mark, 60000);
+document.getElementById('nowBtn').addEventListener('click', () => {
+  go('plan'); const id = mark();
+  if (id) document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'center' });
+  else { scrollTo({ top: 0, behavior: 'smooth' }); toast(START ? '여행 날짜가 아니라서 처음부터 보여줘요' : '여행 날짜가 정해지면 지금 할 일로 바로 가요') }
+});
+document.getElementById('shopBtn').addEventListener('click', () => { go('shop'); scrollTo({ top: 0, behavior: 'smooth' }) });
+}
+</script>
+</body>
+</html>
